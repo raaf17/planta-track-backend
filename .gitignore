@@ -1,0 +1,38 @@
+# ═══════════════════════════════════════════════════════════════
+# FILE: .gitignore
+# ═══════════════════════════════════════════════════════════════
+
+# Binary & build
+bin/
+tmp/
+*.exe
+*.out
+*.test
+
+# Config sensitif
+firebase-credentials.json
+*.pem
+*.key
+
+# Coverage
+coverage.out
+coverage.html
+
+# Docs generated
+docs/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Air hot-reload
+build-errors.log
+
+# Vendor (opsional — hapus baris ini jika pakai vendor)
+vendor/

@@ -1,0 +1,1 @@
+DROP TABLE IF EXISTS peta_blok;

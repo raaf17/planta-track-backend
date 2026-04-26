@@ -1,0 +1,3 @@
+DROP TABLE IF EXISTS sync_log;
+DROP TYPE IF EXISTS sync_entity;
+DROP TYPE IF EXISTS sync_status;

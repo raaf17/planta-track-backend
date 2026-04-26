@@ -1,0 +1,595 @@
+### ═══════════════════════════════════════════════════════
+### Kebun Backend API — Manual HTTP Test
+### Plugin: REST Client (VS Code) / JetBrains HTTP Client
+### ═══════════════════════════════════════════════════════
+
+@baseUrl   = http://localhost:8080
+@adminToken  = {{login.response.body.data.access_token}}
+@refreshToken = {{login.response.body.data.refresh_token}}
+
+### ────────────────────────────────────────────────────────
+### HEALTH
+### ────────────────────────────────────────────────────────
+
+# @name health
+GET {{baseUrl}}/health
+
+###
+
+# @name ready
+GET {{baseUrl}}/health/ready
+
+### ────────────────────────────────────────────────────────
+### AUTH
+### ────────────────────────────────────────────────────────
+
+# @name login
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123",
+  "device_name": "Postman",
+  "device_os": "Windows"
+}
+
+###
+
+# @name refresh
+POST {{baseUrl}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refresh_token": "{{refreshToken}}"
+}
+
+###
+
+# @name me
+GET {{baseUrl}}/api/v1/auth/me
+Authorization: Bearer {{adminToken}}
+
+###
+
+# @name sessions
+GET {{baseUrl}}/api/v1/auth/sessions
+Authorization: Bearer {{adminToken}}
+
+###
+
+POST {{baseUrl}}/api/v1/auth/fcm-token
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "fcm_token": "test_fcm_token_12345"
+}
+
+###
+
+POST {{baseUrl}}/api/v1/auth/logout
+Authorization: Bearer {{adminToken}}
+
+### ────────────────────────────────────────────────────────
+### MASTER — USERS
+### ────────────────────────────────────────────────────────
+
+# @name createUser
+POST {{baseUrl}}/api/v1/master/users
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Budi Santoso",
+  "username": "budi_santoso",
+  "email": "budi@kebun.test",
+  "phone": "081234567890",
+  "password": "password123",
+  "roles": ["pekerja"]
+}
+
+###
+
+GET {{baseUrl}}/api/v1/master/users?page=1&limit=10&role=pekerja
+Authorization: Bearer {{adminToken}}
+
+###
+
+GET {{baseUrl}}/api/v1/master/users/{{createUser.response.body.data.id}}
+Authorization: Bearer {{adminToken}}
+
+###
+
+PUT {{baseUrl}}/api/v1/master/users/{{createUser.response.body.data.id}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Budi Santoso Updated",
+  "is_active": true
+}
+
+### ────────────────────────────────────────────────────────
+### MASTER — KEBUN
+### ────────────────────────────────────────────────────────
+
+# @name createKebun
+POST {{baseUrl}}/api/v1/master/kebun
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "kode": "KBN-001",
+  "nama": "Kebun Makmur Jaya",
+  "alamat": "Jl. Perkebunan No. 1, Malang",
+  "luas_ha": 50.5,
+  "provinsi": "Jawa Timur",
+  "kabupaten": "Malang",
+  "kecamatan": "Kepanjen",
+  "latitude": -7.9839,
+  "longitude": 112.6214
+}
+
+###
+
+GET {{baseUrl}}/api/v1/master/kebun?page=1&limit=10
+Authorization: Bearer {{adminToken}}
+
+###
+
+GET {{baseUrl}}/api/v1/master/kebun/{{createKebun.response.body.data.id}}
+Authorization: Bearer {{adminToken}}
+
+### ────────────────────────────────────────────────────────
+### MASTER — BLOK
+### ────────────────────────────────────────────────────────
+
+# @name createBlok
+POST {{baseUrl}}/api/v1/master/blok
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "kebun_id": "{{createKebun.response.body.data.id}}",
+  "kode": "BLK-A1",
+  "nama": "Blok A1",
+  "luas_ha": 5.25,
+  "tahun_tanam": 2018,
+  "jumlah_pohon": 250
+}
+
+###
+
+GET {{baseUrl}}/api/v1/master/blok?kebun_id={{createKebun.response.body.data.id}}
+Authorization: Bearer {{adminToken}}
+
+### ────────────────────────────────────────────────────────
+### UPLOAD
+### ────────────────────────────────────────────────────────
+
+# @name uploadImage
+POST {{baseUrl}}/api/v1/upload/image?bucket=kebun-photos
+Authorization: Bearer {{adminToken}}
+Content-Type: multipart/form-data; boundary=----FormBoundary
+
+------FormBoundary
+Content-Disposition: form-data; name="file"; filename="test.jpg"
+Content-Type: image/jpeg
+
+< ./test/fixtures/test_image.jpg
+------FormBoundary--
+
+###
+
+GET {{baseUrl}}/api/v1/upload/signed-url/kebun-photos%2Fimages%2Ftest.jpg
+Authorization: Bearer {{adminToken}}
+
+### ────────────────────────────────────────────────────────
+### GPS TRACKER
+### ────────────────────────────────────────────────────────
+
+POST {{baseUrl}}/api/v1/tracker/location
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "latitude": -7.9839,
+  "longitude": 112.6214,
+  "accuracy": 8.5,
+  "altitude": 450.0,
+  "speed": 0.0,
+  "bearing": 0.0,
+  "battery": 85,
+  "timestamp": "2024-01-15T08:30:00+07:00"
+}
+
+###
+
+GET {{baseUrl}}/api/v1/tracker/live?kebun_id={{createKebun.response.body.data.id}}
+Authorization: Bearer {{adminToken}}
+
+###
+
+GET {{baseUrl}}/api/v1/tracker/geofence/check?kebun_id={{createKebun.response.body.data.id}}&latitude=-7.9839&longitude=112.6214
+Authorization: Bearer {{adminToken}}
+
+###
+
+GET {{baseUrl}}/api/v1/tracker/history/{{createUser.response.body.data.id}}?date=2024-01-15
+Authorization: Bearer {{adminToken}}
+
+### ────────────────────────────────────────────────────────
+### ABSENSI
+### ────────────────────────────────────────────────────────
+
+# @name checkIn
+POST {{baseUrl}}/api/v1/absensi/check-in
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "kebun_id": "{{createKebun.response.body.data.id}}",
+  "blok_id": "{{createBlok.response.body.data.id}}",
+  "latitude": -7.9839,
+  "longitude": 112.6214,
+  "accuracy": 10.0,
+  "foto_key": "kebun-photos/images/checkin_test.jpg",
+  "keterangan": "Check-in pagi"
+}
+
+###
+
+GET {{baseUrl}}/api/v1/absensi/today
+Authorization: Bearer {{adminToken}}
+
+###
+
+POST {{baseUrl}}/api/v1/absensi/check-out
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "latitude": -7.9840,
+  "longitude": 112.6215,
+  "accuracy": 12.0,
+  "foto_key": "kebun-photos/images/checkout_test.jpg",
+  "keterangan": "Check-out sore"
+}
+
+###
+
+GET {{baseUrl}}/api/v1/absensi/history?page=1&limit=10&kebun_id={{createKebun.response.body.data.id}}
+Authorization: Bearer {{adminToken}}
+
+###
+
+PUT {{baseUrl}}/api/v1/absensi/{{checkIn.response.body.data.id}}/approve
+Authorization: Bearer {{adminToken}}
+
+###
+
+GET {{baseUrl}}/api/v1/absensi/rekap-bulanan?kebun_id={{createKebun.response.body.data.id}}&bulan=1&tahun=2024
+Authorization: Bearer {{adminToken}}
+
+### ────────────────────────────────────────────────────────
+### AKTIVITAS
+### ────────────────────────────────────────────────────────
+
+# @name createAktivitas
+POST {{baseUrl}}/api/v1/aktivitas
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "kebun_id": "{{createKebun.response.body.data.id}}",
+  "blok_id": "{{createBlok.response.body.data.id}}",
+  "jenis_aktivitas_id": "00000000-0000-0000-0000-000000000002",
+  "tanggal": "2024-01-15",
+  "jumlah": 25.5,
+  "keterangan": "Pemupukan blok A1",
+  "foto_keys": [
+    "kebun-photos/images/aktivitas_1.jpg",
+    "kebun-photos/images/aktivitas_2.jpg"
+  ]
+}
+
+###
+
+GET {{baseUrl}}/api/v1/aktivitas?page=1&limit=10&status=submitted
+Authorization: Bearer {{adminToken}}
+
+###
+
+GET {{baseUrl}}/api/v1/aktivitas/{{createAktivitas.response.body.data.id}}
+Authorization: Bearer {{adminToken}}
+
+###
+
+POST {{baseUrl}}/api/v1/aktivitas/{{createAktivitas.response.body.data.id}}/approve
+Authorization: Bearer {{adminToken}}
+
+###
+
+POST {{baseUrl}}/api/v1/aktivitas/bulk-sync
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "kebun_id": "{{createKebun.response.body.data.id}}",
+      "jenis_aktivitas_id": "00000000-0000-0000-0000-000000000002",
+      "tanggal": "2024-01-14",
+      "jumlah": 10
+    },
+    {
+      "kebun_id": "{{createKebun.response.body.data.id}}",
+      "jenis_aktivitas_id": "00000000-0000-0000-0000-000000000002",
+      "tanggal": "2024-01-13",
+      "jumlah": 8
+    }
+  ]
+}
+
+### ────────────────────────────────────────────────────────
+### WORK ORDER
+### ────────────────────────────────────────────────────────
+
+# @name createWO
+POST {{baseUrl}}/api/v1/work-order
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "kebun_id": "{{createKebun.response.body.data.id}}",
+  "blok_id": "{{createBlok.response.body.data.id}}",
+  "jenis_aktivitas_id": "00000000-0000-0000-0000-000000000002",
+  "judul": "Pemupukan Blok A1 — Januari 2024",
+  "deskripsi": "Pemupukan NPK untuk 250 pohon di blok A1",
+  "target_jumlah": 250,
+  "satuan": "pohon",
+  "prioritas": "high",
+  "start_date": "2024-01-15",
+  "end_date": "2024-01-20"
+}
+
+###
+
+GET {{baseUrl}}/api/v1/work-order?page=1&limit=10&status=active
+Authorization: Bearer {{adminToken}}
+
+###
+
+POST {{baseUrl}}/api/v1/work-order/{{createWO.response.body.data.id}}/assign
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "user_ids": ["{{createUser.response.body.data.id}}"]
+}
+
+###
+
+GET {{baseUrl}}/api/v1/work-order/my-tasks?status=active
+Authorization: Bearer {{adminToken}}
+
+###
+
+PUT {{baseUrl}}/api/v1/work-order/{{createWO.response.body.data.id}}/progress
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "jumlah_selesai": 50,
+  "catatan": "Sudah selesai 50 pohon",
+  "foto_key": "kebun-photos/images/progress.jpg"
+}
+
+###
+
+PUT {{baseUrl}}/api/v1/work-order/{{createWO.response.body.data.id}}/complete
+Authorization: Bearer {{adminToken}}
+
+### ────────────────────────────────────────────────────────
+### PENGGAJIAN
+### ────────────────────────────────────────────────────────
+
+POST {{baseUrl}}/api/v1/payroll/preview
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "kebun_id": "{{createKebun.response.body.data.id}}",
+  "periode_bulan": 1,
+  "periode_tahun": 2024
+}
+
+###
+
+# @name generatePayroll
+POST {{baseUrl}}/api/v1/payroll/generate
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "kebun_id": "{{createKebun.response.body.data.id}}",
+  "periode_bulan": 1,
+  "periode_tahun": 2024
+}
+
+###
+
+GET {{baseUrl}}/api/v1/payroll?bulan=1&tahun=2024&page=1&limit=20
+Authorization: Bearer {{adminToken}}
+
+###
+
+PUT {{baseUrl}}/api/v1/payroll/{{generatePayroll.response.body.data[0].id}}/approve
+Authorization: Bearer {{adminToken}}
+
+###
+
+PUT {{baseUrl}}/api/v1/payroll/{{generatePayroll.response.body.data[0].id}}/mark-paid
+Authorization: Bearer {{adminToken}}
+
+###
+
+GET {{baseUrl}}/api/v1/payroll/my-salary?bulan=1&tahun=2024
+Authorization: Bearer {{adminToken}}
+
+### ────────────────────────────────────────────────────────
+### PETA
+### ────────────────────────────────────────────────────────
+
+POST {{baseUrl}}/api/v1/peta/kebun
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "kebun_id": "{{createKebun.response.body.data.id}}",
+  "zoom_level": 15,
+  "geojson": {
+    "type": "Polygon",
+    "coordinates": [[
+      [112.6200, -7.9830],
+      [112.6230, -7.9830],
+      [112.6230, -7.9850],
+      [112.6200, -7.9850],
+      [112.6200, -7.9830]
+    ]]
+  }
+}
+
+###
+
+GET {{baseUrl}}/api/v1/peta/full?kebun_id={{createKebun.response.body.data.id}}
+Authorization: Bearer {{adminToken}}
+
+### ────────────────────────────────────────────────────────
+### NOTIFIKASI
+### ────────────────────────────────────────────────────────
+
+GET {{baseUrl}}/api/v1/notifications?page=1&limit=20&is_read=false
+Authorization: Bearer {{adminToken}}
+
+###
+
+PUT {{baseUrl}}/api/v1/notifications/read-all
+Authorization: Bearer {{adminToken}}
+
+###
+
+POST {{baseUrl}}/api/v1/notifications/broadcast
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "Pengumuman Sistem",
+  "body": "Sistem akan maintenance pada Sabtu malam pukul 22.00 WIB",
+  "role_names": ["pekerja", "mandor"]
+}
+
+### ────────────────────────────────────────────────────────
+### SYNC (offline-first)
+### ────────────────────────────────────────────────────────
+
+POST {{baseUrl}}/api/v1/sync/push
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "absensi": [
+    {
+      "local_id": "local-001",
+      "kebun_id": "{{createKebun.response.body.data.id}}",
+      "tanggal": "2024-01-15",
+      "type": "checkin",
+      "latitude": -7.9839,
+      "longitude": 112.6214,
+      "accuracy": 10.0,
+      "foto_key": "kebun-photos/images/checkin_offline.jpg"
+    }
+  ],
+  "locations": [
+    {"latitude": -7.9839, "longitude": 112.6214, "accuracy": 8.0, "battery": 90},
+    {"latitude": -7.9840, "longitude": 112.6215, "accuracy": 9.0, "battery": 89}
+  ]
+}
+
+###
+
+GET {{baseUrl}}/api/v1/sync/pull?kebun_id={{createKebun.response.body.data.id}}
+Authorization: Bearer {{adminToken}}
+
+###
+
+GET {{baseUrl}}/api/v1/sync/status
+Authorization: Bearer {{adminToken}}
+
+### ────────────────────────────────────────────────────────
+### DASHBOARD
+### ────────────────────────────────────────────────────────
+
+GET {{baseUrl}}/api/v1/dashboard/summary?kebun_id={{createKebun.response.body.data.id}}
+Authorization: Bearer {{adminToken}}
+
+###
+
+GET {{baseUrl}}/api/v1/dashboard/absensi-rate?kebun_id={{createKebun.response.body.data.id}}&bulan=1&tahun=2024
+Authorization: Bearer {{adminToken}}
+
+###
+
+GET {{baseUrl}}/api/v1/dashboard/produktivitas?kebun_id={{createKebun.response.body.data.id}}&bulan=1&tahun=2024
+Authorization: Bearer {{adminToken}}
+
+###
+
+GET {{baseUrl}}/api/v1/dashboard/penggajian-summary?kebun_id={{createKebun.response.body.data.id}}&bulan=1&tahun=2024
+Authorization: Bearer {{adminToken}}
+
+### ────────────────────────────────────────────────────────
+### EXPORT
+### ────────────────────────────────────────────────────────
+
+POST {{baseUrl}}/api/v1/export/absensi
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "kebun_id": "{{createKebun.response.body.data.id}}",
+  "tanggal_from": "2024-01-01",
+  "tanggal_to": "2024-01-31",
+  "format": "xlsx"
+}
+
+###
+
+GET {{baseUrl}}/api/v1/export/history?page=1&limit=10
+Authorization: Bearer {{adminToken}}
+
+### ────────────────────────────────────────────────────────
+### SETTINGS
+### ────────────────────────────────────────────────────────
+
+GET {{baseUrl}}/api/v1/settings
+Authorization: Bearer {{adminToken}}
+
+###
+
+GET {{baseUrl}}/api/v1/settings?group=absensi
+Authorization: Bearer {{adminToken}}
+
+###
+
+PUT {{baseUrl}}/api/v1/settings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "settings": [
+    {"key": "checkin_radius_meter", "value": "150"},
+    {"key": "gps_interval_second", "value": "20"}
+  ]
+}

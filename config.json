@@ -1,0 +1,85 @@
+{
+    "app": {
+        "name": "Planta Track API",
+        "version": "1.0.0",
+        "env": "development",
+        "port": 8080,
+        "debug": true
+    },
+    "database": {
+        "host": "localhost",
+        "port": 5432,
+        "name": "planta_track",
+        "username": "postgres",
+        "password": "postgres",
+        "sslmode": "disable",
+        "pool": {
+            "max_open": 25,
+            "max_idle": 5,
+            "max_lifetime_minutes": 60
+        }
+    },
+    "redis": {
+        "host": "localhost",
+        "port": 6379,
+        "password": "",
+        "db": 0,
+        "ttl": {
+            "access_token_hour": 1,
+            "refresh_token_day": 7
+        }
+    },
+    "jwt": {
+        "secret": "change-this-in-production",
+        "issuer": "kebun-api"
+    },
+    "minio": {
+        "endpoint": "localhost:9000",
+        "access_key": "minioadmin",
+        "secret_key": "minioadmin",
+        "use_ssl": false,
+        "bucket": {
+            "photos": "kebun-photos",
+            "documents": "kebun-documents",
+            "exports": "kebun-exports"
+        },
+        "signed_url_expire_hour": 1
+    },
+    "firebase": {
+        "credentials_file": "./firebase-credentials.json"
+    },
+    "upload": {
+        "max_size_mb": 10,
+        "allowed_mime": [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "application/pdf"
+        ],
+        "image": {
+            "max_width": 1280,
+            "max_height": 960,
+            "quality": 80
+        }
+    },
+    "rate_limit": {
+        "max_requests": 100,
+        "duration_second": 60,
+        "login_max_attempt": 5,
+        "login_lock_minute": 15
+    },
+    "websocket": {
+        "ping_interval_second": 30,
+        "write_wait_second": 10
+    },
+    "queue": {
+        "notification": "queue:notification",
+        "export": "queue:export",
+        "sync": "queue:sync"
+    },
+    "cron": {
+        "work_order_reminder": "0 7 * * *",
+        "gps_aggregation": "0 1 * * *",
+        "export_cleanup": "0 2 * * *"
+    }
+}
